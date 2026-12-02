@@ -394,7 +394,9 @@ export class Table {
               doc.addPage({ ...doc.options, layout: startPageLayout, size: startPageSize });
               const { count, start } = doc.bufferedPageRange();
               tablePages.push(start + count - 1);
-              rowY = doc.y;
+
+              // Like in the later layers, because a pageAdded listener can leave doc.y anywhere, e.g. below a footer it draws
+              rowY = doc.page.margins.top ?? 0;
 
               if(repeatedHeaderRowIndexes.length > 0){
                 const insertedRows = repeatedHeaderRowIndexes.map(index => ({ ...rows[index] }));

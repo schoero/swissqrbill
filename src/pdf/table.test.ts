@@ -403,6 +403,66 @@ describe("table", async () => {
     await pdf.writeFile();
   });
 
+  it("should start the rows on new pages at the top margin if a pageAdded listener moves doc.y above it", async () => {
+    const pdf = new TestDocument("table/page-added-header-in-margin.pdf", { layout: "landscape", size: "A4" });
+    pdf.on("pageAdded", () => {
+      pdf.text("page header", 72, 30);
+    });
+
+    // Three of these rows fit below the top margin, but four below the page header
+    const table = new Table({
+      borderWidth: 1,
+      rows: Array.from({ length: 10 }, (_, index) => ({ columns: [{ text: `row ${index + 1}` }], height: 115 }))
+    });
+    const getTextsByPage = trackTextsByPage(pdf);
+
+    table.attachTo(pdf);
+
+    expect(getTextsByPage()).toEqual([
+      ["row 1", "row 2", "row 3"],
+      ["page header", "row 4", "row 5", "row 6"],
+      ["page header", "row 7", "row 8", "row 9"],
+      ["page header", "row 10"]
+    ]);
+    expect(pdf.y).toBe(72 + 115);
+
+    await pdf.writeFile();
+  });
+
+  it("should not keep adding pages if a pageAdded listener moves doc.y below the bottom margin", async () => {
+    const pdf = new TestDocument("table/page-added-footer.pdf", { layout: "landscape", size: "A4" });
+    pdf.on("pageAdded", () => {
+      pdf.text("page footer", 72, pdf.page.height - 40, { lineBreak: false });
+    });
+
+    const table = new Table({
+      borderWidth: 1,
+      rows: [
+        { columns: [{ text: "header" }], header: true, height: 20 },
+        ...Array.from({ length: 10 }, (_, index) => ({ columns: [{ text: `row ${index + 1}` }], height: 100 }))
+      ]
+    });
+    const getTextsByPage = trackTextsByPage(pdf);
+
+    const addPage = pdf.addPage.bind(pdf);
+    const addPageSpy = vi.spyOn(pdf, "addPage").mockImplementation(options => {
+      if(addPageSpy.mock.calls.length > 10){
+        throw new Error("Table keeps adding pages");
+      }
+      return addPage(options);
+    });
+
+    table.attachTo(pdf);
+
+    expect(getTextsByPage()).toEqual([
+      ["header", "row 1", "row 2", "row 3", "row 4"],
+      ["page footer", "header", "row 5", "row 6", "row 7", "row 8"],
+      ["page footer", "header", "row 9", "row 10"]
+    ]);
+
+    await pdf.writeFile();
+  });
+
   it("should add a page with the document's options and A4 as the fallback size if the document has no page", () => {
     const pdf = new PDFDocument({ autoFirstPage: false, layout: "landscape", margin: 40 });
 
