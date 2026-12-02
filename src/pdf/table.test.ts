@@ -463,6 +463,29 @@ describe("table", async () => {
     await pdf.writeFile();
   });
 
+  it("should keep the cells of a row on one page if it doesn't fit on a new page with a larger top margin either", async () => {
+    const pdf = new TestDocument("table/tall-row-larger-top-margin.pdf", { autoFirstPage: false, layout: "landscape" });
+    pdf.addPage({ layout: "landscape", margin: 0, size: "A4" });
+
+    const table = new Table({
+      borderWidth: 1,
+      rows: [
+        { columns: [{ text: "row 1 cell 1" }, { text: "row 1 cell 2" }], height: 100 },
+        { columns: [{ text: "row 2 cell 1" }, { text: "row 2 cell 2" }], height: 500 }
+      ]
+    });
+    const getTextsByPage = trackTextsByPage(pdf);
+
+    table.attachTo(pdf);
+
+    expect(getTextsByPage()).toEqual([
+      ["row 1 cell 1", "row 1 cell 2"],
+      ["row 2 cell 1", "row 2 cell 2"]
+    ]);
+
+    await pdf.writeFile();
+  });
+
   it("should add a page with the document's options and A4 as the fallback size if the document has no page", () => {
     const pdf = new PDFDocument({ autoFirstPage: false, layout: "landscape", margin: 40 });
 
