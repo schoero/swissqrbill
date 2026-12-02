@@ -256,11 +256,6 @@ export class Table {
         // A header row labels all rows after it, so every header row before this row is repeated on a new page
         const repeatedHeaderRowIndexes = insertedHeaderRows.has(row) ? [] : previousHeaderRowIndexes;
 
-        // A new page can't make room for a row that doesn't fit on an empty page either, so it stays on the current one.
-        // The heights are added in the same order as rowY on a new page, because a different order can round differently
-        // and make the row overflow its new page again, adding pages forever.
-        const rowYOnEmptyPage = repeatedHeaderRowIndexes.reduce((y, index) => y + autoRowHeights[index], doc.page.margins.top ?? 0);
-
         const rowHeight = autoRowHeights[rowIndex];
         const minRowHeight = row.minHeight;
         const maxRowHeight = row.maxHeight;
@@ -356,6 +351,12 @@ export class Table {
             }
           }
 
+          // A new page can't make room for a row that doesn't fit on an empty page either, so it stays on the current one.
+          // The heights are added in the same order as rowY on a new page, because a different order can round differently
+          // and make the row overflow its new page again, adding pages forever. It's computed for every cell, because the other
+          // cells of a row must be checked against the page that was added for its first cell.
+          const rowYOnEmptyPage = repeatedHeaderRowIndexes.reduce((y, index) => y + autoRowHeights[index], doc.page.margins.top ?? 0);
+
           // A header row must not be left at the bottom of a page without the rows it labels
           const keptTogetherHeights = [rowHeight];
           let keptIndex = rowIndex;
@@ -394,7 +395,9 @@ export class Table {
               doc.addPage({ ...doc.options, layout: startPageLayout, size: startPageSize });
               const { count, start } = doc.bufferedPageRange();
               tablePages.push(start + count - 1);
-              rowY = doc.y;
+
+              // Like in the later layers, because a pageAdded listener can leave doc.y anywhere, e.g. below a footer it draws
+              rowY = doc.page.margins.top ?? 0;
 
               if(repeatedHeaderRowIndexes.length > 0){
                 const insertedRows = repeatedHeaderRowIndexes.map(index => ({ ...rows[index] }));
