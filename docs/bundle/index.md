@@ -749,7 +749,7 @@ Defined in: [src/bundle/index.ts](../../src/bundle/index.ts#L4C7)
   
 #### Type alias: types.Language
   
-Defined in: [src/shared/types.ts](../../src/shared/types.ts#L169C0)  
+Defined in: [src/shared/types.ts](../../src/shared/types.ts#L174C0)  
   
 ##### Type
   
@@ -759,7 +759,7 @@ Defined in: [src/shared/types.ts](../../src/shared/types.ts#L169C0)
   
 #### Type alias: types.FontName
   
-Defined in: [src/shared/types.ts](../../src/shared/types.ts#L170C0)  
+Defined in: [src/shared/types.ts](../../src/shared/types.ts#L175C0)  
   
 ##### Type
   
@@ -769,7 +769,7 @@ Defined in: [src/shared/types.ts](../../src/shared/types.ts#L170C0)
   
 #### Type alias: types.Currency
   
-Defined in: [src/shared/types.ts](../../src/shared/types.ts#L171C0)  
+Defined in: [src/shared/types.ts](../../src/shared/types.ts#L176C0)  
   
 ##### Type
   
@@ -783,30 +783,35 @@ Defined in: [src/shared/types.ts](../../src/shared/types.ts#L1C0)
   
 - **types.creditor** [`Creditor`](#interface-typescreditor) Creditor related data.
 - **types.currency** `"CHF"` | `"EUR"` The currency to be used. **3 characters.**.
+  
+  EUR should only be used with a conventional IBAN. QR-IBANs and QR-References are limited to CHF as of version 2.4 of the specifications.
 - **types.additionalInformation** [`string`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) Additional information. **Max 140 characters.**.
   
   Bill information contain coded information for automated booking of the payment. The data is not forwarded with the payment. `optional`
 - **types.amount** [`number`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number) The amount. **Max. 12 digits.**. `optional`
 - **types.av1** [`string`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) Alternative scheme. **Max. 100 characters.**.
   
-  Parameter character chain of the alternative scheme according to the syntax definition in the [“Alternative procedures” section](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.3-en.pdf#page=23). `optional`
+  Parameter character chain of the alternative scheme according to the syntax definition in the [“Alternative procedures” section](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.4-en.pdf#page=23). `optional`
 - **types.av2** [`string`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) Alternative scheme. **Max. 100 characters.**.
   
-  Parameter character chain of the alternative scheme according to the syntax definition in the [“Alternative procedures” section](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.3-en.pdf#page=23). `optional`
-- **types.debtor** [`Debtor`](#interface-typesdebtor) Debtor related data. `optional`
+  Parameter character chain of the alternative scheme according to the syntax definition in the [“Alternative procedures” section](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.4-en.pdf#page=23). `optional`
+- **types.debtor** [`Debtor`](#interface-typesdebtor) Debtor related data.
+  
+  For payments in EUR, the address of the debtor may not be forwarded to the creditor. `optional`
 - **types.message** [`string`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) A message. **Max. 140 characters.**.
   
-  Message can be used to indicate the payment purpose or for additional textual information about payments with a structured reference. `optional`
+  Message can be used to indicate the payment purpose or for additional textual information about payments with a structured reference.
+  For payments in EUR, a message used together with a structured reference may not be forwarded to the creditor. `optional`
 - **types.reference** [`string`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) A reference number. **Max 27 characters.**.
   
-  QR-IBAN: Maximum 27 characters. Must be filled if a QR-IBAN is used.
+  QR-IBAN: Maximum 27 characters. Must be filled if a QR-IBAN is used. Should only be used with CHF.
   Creditor Reference (ISO 11649): Maximum 25 characters. `optional`
   
 <br/>
   
 #### Interface: types.Debtor
   
-Defined in: [src/shared/types.ts](../../src/shared/types.ts#L60C0)  
+Defined in: [src/shared/types.ts](../../src/shared/types.ts#L65C0)  
   
 - **types.address** [`string`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) Address. **Max 70 characters.**.
 - **types.city** [`string`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) City. **Max 35 characters.**.
@@ -819,7 +824,7 @@ Defined in: [src/shared/types.ts](../../src/shared/types.ts#L60C0)
   
 #### Interface: types.Creditor
   
-Defined in: [src/shared/types.ts](../../src/shared/types.ts#L93C0)  
+Defined in: [src/shared/types.ts](../../src/shared/types.ts#L98C0)  
   
 - **types.address** [`string`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) Address. **Max 70 characters.**.
 - **types.city** [`string`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) City. **Max 35 characters.**.
@@ -833,7 +838,7 @@ Defined in: [src/shared/types.ts](../../src/shared/types.ts#L93C0)
   
 #### Interface: types.PDFOptions
   
-Defined in: [src/shared/types.ts](../../src/shared/types.ts#L153C0)  
+Defined in: [src/shared/types.ts](../../src/shared/types.ts#L158C0)  
   
 - **types.fontName** `"Arial"` | `"Frutiger"` | `"Helvetica"` | `"Liberation Sans"` Font used for the QR-Bill.
   For PDFs, fonts other than Helvetica must be registered in the PDFKit document, together with a bold variant named `<fontName>-Bold` [http://pdfkit.org/docs/text.html#fonts](http://pdfkit.org/docs/text.html#fonts) . `optional`
@@ -860,7 +865,7 @@ Defined in: [src/shared/types.ts](../../src/shared/types.ts#L153C0)
   
 #### Interface: types.SVGOptions
   
-Defined in: [src/shared/types.ts](../../src/shared/types.ts#L165C0)  
+Defined in: [src/shared/types.ts](../../src/shared/types.ts#L170C0)  
   
 - **types.fontName** `"Arial"` | `"Frutiger"` | `"Helvetica"` | `"Liberation Sans"` Font used for the QR-Bill.
   For PDFs, fonts other than Helvetica must be registered in the PDFKit document, together with a bold variant named `<fontName>-Bold` [http://pdfkit.org/docs/text.html#fonts](http://pdfkit.org/docs/text.html#fonts) . `optional`

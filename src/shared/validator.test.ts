@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resolveMessageParams, ValidationErrors } from "swissqrbill:errors";
 import { cleanData } from "swissqrbill:shared:cleaner.js";
@@ -79,7 +79,9 @@ import {
   creditorWithNormalIBAN,
   creditorWithNormalIBANAndLowercaseReference,
   creditorWithNormalIBANAndReference,
+  creditorWithNormalIBANAndReferenceAndEuro,
   creditorWithQRIBAN,
+  creditorWithQRIBANAndEuro,
   creditorWithZipString,
   debtorWithBuildingNumber,
   debtorWithBuildingNumberString,
@@ -482,6 +484,40 @@ describe("validator", async () => {
   it("should throw a ValidationError if the alternative scheme 2 is too long", async () => {
     expect(() => validateData(cleanData(av2TooLong)))
       .toThrow(resolveMessageParams(ValidationErrors.ALTERNATIVE_SCHEME_LENGTH_IS_INVALID, { scheme: "AV2" }));
+  });
+
+  describe("usage of a QR-IBAN with EUR", () => {
+
+    beforeEach(() => {
+      // The warning is only logged once per module instance
+      vi.resetModules();
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("should log a warning only once instead of throwing if a QR-IBAN is used with EUR", async () => {
+      const { validateData } = await import("swissqrbill:shared:validator.js");
+
+      expect(() => validateData(cleanData(creditorWithQRIBANAndEuro))).not.toThrow();
+      expect(() => validateData(cleanData(creditorWithQRIBANAndEuro))).not.toThrow();
+
+      expect(console.warn).toHaveBeenCalledTimes(1);
+      expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("can only be used with CHF"));
+    });
+
+    it("should not log a warning for combinations that are still allowed", async () => {
+      const { validateData } = await import("swissqrbill:shared:validator.js");
+
+      validateData(cleanData(creditorWithQRIBAN));
+      validateData(cleanData(minimalRequiredWithEuro));
+      validateData(cleanData(creditorWithNormalIBANAndReferenceAndEuro));
+
+      expect(console.warn).not.toHaveBeenCalled();
+    });
+
   });
 
 });

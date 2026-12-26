@@ -7,6 +7,8 @@ export interface Data {
 
   /**
    * The currency to be used. **3 characters.**.
+   *
+   * EUR should only be used with a conventional IBAN. QR-IBANs and QR-References are limited to CHF as of version 2.4 of the specifications.
    */
   currency: "CHF" | "EUR";
 
@@ -25,19 +27,21 @@ export interface Data {
   /**
    * Alternative scheme. **Max. 100 characters.**.
    *
-   * Parameter character chain of the alternative scheme according to the syntax definition in the [“Alternative procedures” section](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.3-en.pdf#page=23).
+   * Parameter character chain of the alternative scheme according to the syntax definition in the [“Alternative procedures” section](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.4-en.pdf#page=23).
    */
   av1?: string;
 
   /**
    * Alternative scheme. **Max. 100 characters.**.
    *
-   * Parameter character chain of the alternative scheme according to the syntax definition in the [“Alternative procedures” section](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.3-en.pdf#page=23).
+   * Parameter character chain of the alternative scheme according to the syntax definition in the [“Alternative procedures” section](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.4-en.pdf#page=23).
    */
   av2?: string;
 
   /**
    * Debtor related data.
+   *
+   * For payments in EUR, the address of the debtor may not be forwarded to the creditor.
    */
   debtor?: Debtor;
 
@@ -45,13 +49,14 @@ export interface Data {
    * A message. **Max. 140 characters.**.
    *
    * Message can be used to indicate the payment purpose or for additional textual information about payments with a structured reference.
+   * For payments in EUR, a message used together with a structured reference may not be forwarded to the creditor.
    */
   message?: string;
 
   /**
    * A reference number. **Max 27 characters.**.
    *
-   * QR-IBAN: Maximum 27 characters. Must be filled if a QR-IBAN is used.
+   * QR-IBAN: Maximum 27 characters. Must be filled if a QR-IBAN is used. Should only be used with CHF.
    * Creditor Reference (ISO 11649): Maximum 25 characters.
    */
   reference?: string;

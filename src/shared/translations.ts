@@ -61,7 +61,7 @@ export const translations = {
     additionalInformation: "Infurmaziuns supplementaras",
     amount: "Import",
     currency: "Valuta",
-    inFavourOf: "A favur da",
+    inFavourOf: "En favur da",
     payableBy: "Da pajar da",
     payableByName: "Da pajar da (num/adressa)",
     paymentPart: "Part da pajament",

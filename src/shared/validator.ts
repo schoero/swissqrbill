@@ -11,6 +11,9 @@ import {
 import type { Data } from "swissqrbill:types";
 
 
+let hasWarnedAboutQRIBANWithEUR = false;
+
+
 /**
  * Validate the provided data.
  *
@@ -165,6 +168,15 @@ export function validateData(data: Data): void {
       if(!isQRReferenceValid(data.reference)){ throw new ValidationError(ValidationErrors.QR_REFERENCE_IS_INVALID, { reference: data.reference }); }
     } else {
       throw new ValidationError(ValidationErrors.ACCOUNT_IS_QR_IBAN_BUT_REFERENCE_IS_REGULAR);
+    }
+
+    if(data.currency === "EUR"){
+      // The same bill gets validated multiple times while it is rendered
+      if(hasWarnedAboutQRIBANWithEUR){ return; }
+      hasWarnedAboutQRIBANWithEUR = true;
+
+      // Not an error yet, because version 2.3 of the specifications still allows it and remains valid until November 2027
+      console.warn("QR-IBAN and QR-Reference can only be used with CHF as of version 2.4 of the QR bill specifications. Use a conventional IBAN with a creditor reference (ISO 11649) or a message for bills in EUR. Bills in EUR with a QR-IBAN are only valid until November 2027.");
     }
 
   } else {
