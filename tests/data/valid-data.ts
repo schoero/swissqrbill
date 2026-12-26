@@ -157,6 +157,17 @@ export const minimalRequiredWithEuro: Data = {
   currency: "EUR"
 };
 
+// Only valid until November 2027
+export const creditorWithQRIBANAndEuro: Data = {
+  ...creditorWithQRIBAN,
+  currency: "EUR"
+};
+
+export const creditorWithNormalIBANAndReferenceAndEuro: Data = {
+  ...creditorWithNormalIBANAndReference,
+  currency: "EUR"
+};
+
 // Additional Information
 export const minimalRequiredWithAdditionalInformation: Data = {
   ...minimalRequired,
